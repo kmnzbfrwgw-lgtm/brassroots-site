@@ -274,6 +274,18 @@ footer { border-top: 1px solid var(--hairline-soft); padding: 32px 0 44px; }
   .board-date { display: flex; align-items: baseline; gap: 10px; }
 }
 
+/* ---------- variant switcher ---------- */
+.variant-pill {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--hairline); border-radius: 999px;
+  padding: 10px 18px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--cream); text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.variant-pill:hover { border-color: var(--bulb); transform: translateY(-1px); }
+.variant-pill .swatch { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, #5E2E91 0 33%, #1E7D4F 33% 66%, #F2A93B 66%); }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -497,85 +509,8 @@ footer { border-top: 1px solid var(--hairline-soft); padding: 32px 0 44px; }
   </div>
 </footer>
 
-<script>
-document.documentElement.classList.add('js');
+<a class="variant-pill" href="second-line.html"><span class="swatch" aria-hidden="true"></span>Other look: Second Line</a>
 
-var nav = document.querySelector('.nav');
-function navState() { nav.classList.toggle('scrolled', window.scrollY > 24); }
-window.addEventListener('scroll', navState, { passive: true });
-navState();
-
-var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-var reveals = document.querySelectorAll('.reveal');
-if (!reduceMotion && 'IntersectionObserver' in window) {
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  reveals.forEach(function (el) { io.observe(el); });
-} else {
-  reveals.forEach(function (el) { el.classList.add('in'); });
-}
-
-document.querySelectorAll('.video .facade').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var frame = btn.closest('.frame');
-    var id = frame.getAttribute('data-yt');
-    var iframe = document.createElement('iframe');
-    iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
-    iframe.title = btn.getAttribute('aria-label') || 'BrassRoots Movement video';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-    iframe.allowFullscreen = true;
-    frame.replaceChildren(iframe);
-  });
-});
-
-/*
-  Upcoming shows: fill these two constants to go live.
-  1. CAL_ID: the public Google Calendar ID on brassrootsmvt@gmail.com
-     (Calendar settings -> Integrate calendar -> Calendar ID)
-  2. API_KEY: a Google Cloud API key with Calendar API enabled,
-     restricted to this site's domain.
-  Until both are set, the static "follow us" row above stays.
-*/
-var CAL_ID = '';
-var API_KEY = '';
-
-function fmtDate(d) {
-  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return { mon: months[d.getMonth()], day: String(d.getDate()), wkd: d.toLocaleDateString(undefined, { weekday: 'short' }) };
-}
-function fmtTime(d) {
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).toLowerCase().replace(' ', '');
-}
-function loadShows() {
-  if (!CAL_ID || !API_KEY) return;
-  var url = 'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(CAL_ID) +
-    '/events?key=' + API_KEY + '&timeMin=' + new Date().toISOString() +
-    '&singleEvents=true&orderBy=startTime&maxResults=6&fields=items(summary,location,start,htmlLink)';
-  fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-    if (!data.items || !data.items.length) return;
-    var board = document.getElementById('board');
-    board.replaceChildren();
-    data.items.forEach(function (ev) {
-      var start = new Date(ev.start.dateTime || ev.start.date + 'T12:00:00');
-      var d = fmtDate(start);
-      var row = document.createElement('a');
-      row.className = 'board-row in reveal';
-      row.href = ev.htmlLink; row.target = '_blank'; row.rel = 'noopener';
-      var when = ev.start.dateTime ? d.wkd + ' · ' + fmtTime(start) : 'All day';
-      var loc = ev.location ? ' · ' + ev.location.split(',')[0] : '';
-      row.innerHTML = '<div class="board-date">' + d.mon + ' ' + d.day + '<small>' + when + '</small></div>' +
-        '<div><div class="board-title"></div><p class="board-meta"></p></div>';
-      row.querySelector('.board-title').textContent = ev.summary || 'BrassRoots Movement live';
-      row.querySelector('.board-meta').textContent = (when + loc).replace(/^ · /, '');
-      board.appendChild(row);
-    });
-  }).catch(function () { /* keep the static row on any failure */ });
-}
-loadShows();
-</script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>
